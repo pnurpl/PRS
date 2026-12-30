@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Point Reactor Simulator</title>
+    <link rel="stylesheet" href="style.css?v=58">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        // Global error handler to catch syntax errors in reactor_configs.js
+        window.onerror = function (message, source, lineno, colno, error) {
+            if (source.includes('reactor_configs.js')) {
+                alert('Critical Syntax Error in reactor_configs.js!\n\n' + message + '\nLine: ' + lineno);
+            }
+        };
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Point Reactor Simulator</h1>
+            <button id="fullscreenBtn" title="Toggle Full Screen">⛶</button>
+            <div class="pov-selector">
+                <label for="povSelect">Point of View</label>
+                <select id="povSelect">
+                    <option value="omniscient">Omniscient</option>
+                    <option value="operator" selected>Operator</option>
+                </select>
+            </div>
+        </header>
+
+        <main>
+            <section class="results">
+                <!-- Row 2 (Source & Reactivity) -->
+                <div class="chart-row row-2">
+                    <div class="chart-wrapper" style="position: relative;">
+                        <!-- Chart Selector (Replaces Title) -->
+                        <div
+                            style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20; width: auto; text-align: center; pointer-events: none;">
+                            <select id="topLeftChartSelect"
+                                style="background: transparent; color: #22d3ee; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: bold; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; text-align: center; height: 25px; box-sizing: border-box; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;">
+                                <option value="source" style="color: #22d3ee; background: #0f172a;">Total Source</option>
+                                <option id="optCompTemp" value="compTemp" style="color: #4f46e5; background: #0f172a;">Component Temp.</option>
+                                <option id="optCoolTemp" value="coolTemp" style="color: #0d9488; background: #0f172a;">Coolant Temp.</option>
+                            </select>
+                        </div>
+
+
+
+                        <!-- Source Chart Container -->
+                        <div id="sourceChartContainer" style="width: 100%; height: 100%;">
+                            <canvas id="sourceChart"></canvas>
+                            <div id="sourceNeedle" class="needle"></div>
+                            <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                                <button id="sourceDownload" title="Download Data"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(34, 211, 238, 0.15); border: none; color: #22d3ee; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                            </div>
+                            <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                                <button id="sourceScaleUp"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(34, 211, 238, 0.15); border: none; color: #22d3ee; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                                <button id="sourceScaleDown"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(34, 211, 238, 0.15); border: none; color: #22d3ee; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                            </div>
+                        </div>
+
+                        <!-- Temperature Chart Container (Hidden by Default) -->
+                        <div id="tempChartContainer" style="width: 100%; height: 100%; display: none; flex-direction: column;">
+                            <div id="tempChart1Wrapper" class="split-chart-wrapper" style="flex: 1; position: relative; min-height: 0;">
+                                <canvas id="tempChart"></canvas>
+                                <div id="tempFNeedle" class="needle" style="display: none;"></div>
+                                <div id="tempMNeedle" class="needle" style="display: none;"></div>
+                                <div id="tempRNeedle" class="needle" style="display: none;"></div>
+                                <div id="tempENeedle" class="needle" style="display: none;"></div>
+                                <div id="tempCNeedle" class="needle" style="display: none;"></div>
+                                <div id="tempIn1Needle" class="needle" style="display: none;"></div>
+                                <div id="tempOut1Needle" class="needle" style="display: none;"></div>
+                            </div>
+                            <div id="tempChart2Wrapper" class="split-chart-wrapper" style="flex: 1; position: relative; min-height: 0; display: none; border-top: 1px solid rgba(148, 163, 184, 0.1);">
+                                <canvas id="tempCoolantChart"></canvas>
+                                <div id="tempInNeedle" class="needle" style="display: none;"></div>
+                                <div id="tempCNeedleSecondary" class="needle" style="display: none;"></div>
+                                <div id="tempOutNeedle" class="needle" style="display: none;"></div>
+                            </div>
+                            <!-- Shared Controls -->
+                            <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                                <button id="tempDownload" title="Download Data"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(79, 70, 229, 0.15); border: none; color: #4f46e5; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                            </div>
+                            <!-- Shared Controls -->
+                            <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                                <button id="tempScaleUp"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(79, 70, 229, 0.15); border: none; color: #4f46e5; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                                <button id="tempScaleDown"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(79, 70, 229, 0.15); border: none; color: #4f46e5; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper" style="position: relative;">
+                        <!-- Chart Selector (Replaces Title) -->
+                        <div
+                            style="position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 20; width: auto; text-align: center; pointer-events: none;">
+                            <select id="topRightChartSelect"
+                                style="background: transparent; color: #fbbf24; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: bold; cursor: pointer; pointer-events: auto; appearance: none; -webkit-appearance: none; text-align: center; height: 25px; box-sizing: border-box; font-family: 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif;">
+                                <option value="detector" style="color: #fbbf24; background: #0f172a;">Detector Signal</option>
+                                <option value="flow" style="color: #0d9488; background: #0f172a;">Mass Flow Rate</option>
+                            </select>
+                        </div>
+
+                        <!-- Detector Chart Container -->
+                        <div id="detectorChartContainer" style="width: 100%; height: 100%;">
+                            <canvas id="detectorChart"></canvas>
+                            <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                                <button id="detectorDownload" title="Download Data"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(251, 191, 36, 0.15); border: none; color: #fbbf24; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                            </div>
+                            <div id="detectorNeedle" class="needle"></div>
+                            <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                                <button id="detectorScaleUp"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(251, 191, 36, 0.15); border: none; color: #fbbf24; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                                <button id="detectorScaleDown"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(251, 191, 36, 0.15); border: none; color: #fbbf24; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                            </div>
+                        </div>
+
+                        <!-- Flow Chart Container (Hidden by Default) -->
+                        <div id="flowChartContainer" style="width: 100%; height: 100%; display: none;">
+                            <canvas id="flowChart"></canvas>
+                            <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                                <button id="flowDownload" title="Download Data"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(13, 148, 136, 0.15); border: none; color: #0d9488; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                            </div>
+                            <div id="flowNeedle" class="needle"></div>
+                            <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                                <button id="flowScaleUp"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(13, 148, 136, 0.15); border: none; color: #0d9488; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                                <button id="flowScaleDown"
+                                    style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(13, 148, 136, 0.15); border: none; color: #0d9488; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Row (Power & Detector) -->
+                <div class="chart-row bottom-row">
+                    <div id="powerChartWrapper" class="chart-wrapper">
+                        <canvas id="powerChart"></canvas>
+                        <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                            <button id="powerDownload" title="Download Data"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(249, 115, 22, 0.15); border: none; color: #f97316; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                        </div>
+                        <div id="thermalPowerNeedle" class="needle" style="display: none;"></div>
+                        <div id="powerNeedle" class="needle"></div>
+                        <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                            <button id="powerScaleUp"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(249, 115, 22, 0.15); border: none; color: #f97316; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                            <button id="powerScaleDown"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(249, 115, 22, 0.15); border: none; color: #f97316; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="rhoChart"></canvas>
+                        <div style="position: absolute; top: 15px; left: 80px; z-index: 10;">
+                            <button id="rhoDownload" title="Download Data"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.75rem; line-height: 1; background: rgba(232, 121, 249, 0.15); border: none; color: #e879f9; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">💾</button>
+                        </div>
+                        <div id="rhoNeedle" class="needle"></div>
+                        <div style="position: absolute; top: 15px; right: 5px; display: flex; gap: 3px; z-index: 10;">
+                            <button id="rhoScaleUp"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(232, 121, 249, 0.15); border: none; color: #e879f9; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▲</button>
+                            <button id="rhoScaleDown"
+                                style="padding: 0; margin: 0; width: 31px; height: 18px; min-height: 18px; max-height: 18px; box-sizing: border-box; font-size: 0.9rem; line-height: 1; background: rgba(232, 121, 249, 0.15); border: none; color: #e879f9; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden;">▼</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="controls">
+
+                <!-- 1. Reactor Information Section -->
+                <div class="control-section">
+                    <div class="section-header-row" style="display: flex; align-items: center; margin-bottom: 8px;">
+                        <span class="section-title">Reactor</span>
+                        <div style="flex: 1; display: flex; justify-content: center;">
+                            <span id="simStatus" class="status-badge stopped">Stopped</span>
+                        </div>
+                    </div>
+
+                    <!-- Reactor Selection -->
+                    <div style="margin-bottom: 0;">
+                        <div class="input-group" style="display: flex; gap: 10px; align-items: center; width: 100%;">
+                            <select id="reactorName">
+                                <!-- Options populated by JS -->
+                            </select>
+                            <button id="loadConfigBtn"
+                                style="flex: 1; height: 30px; padding: 0 5px; margin: 0; font-size: 0.85rem; border-radius: 4px; box-sizing: border-box; border: 1px solid #94a3b8; background-color: #475569;">Load</button>
+                            <button id="detailBtn"
+                                style="flex: 1; height: 30px; padding: 0 5px; margin: 0; font-size: 0.85rem; border-radius: 4px; box-sizing: border-box; border: 1px solid #94a3b8; background-color: #475569;">Detail</button>
+                        </div>
+                    </div>
+
+                    <!-- Time / Reactivity / Power -->
+                    <div class="displays-row">
+                        <div class="time-display">
+                            <span class="label">Time [s]</span>
+                            <span id="currentTimeDisplay" class="value">0.0</span>
+                        </div>
+                        <div class="reactivity-display">
+                            <span class="label">&rho; [pcm]</span>
+                            <span id="currentRhoDisplay" class="value">0</span>
+                        </div>
+                        <div class="power-display">
+                            <span id="powerLabel" class="label">Power [W]</span>
+                            <span id="currentPowerDisplay" class="value">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Environment (Temperatures) -->
+                    <div class="temp-display-container">
+                        <!-- Primary Temperature Row -->
+                        <div id="tempRowPrimary" class="temp-row">
+                            <!-- Fuel (Tf) -->
+                            <div id="tempFGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>f</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempDisplay" class="temp-value" style="color: #2563eb;">20.0</span></div>
+                            </div>
+                            <!-- Moderator (Tm) -->
+                            <div id="tempMGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>m</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempMDisplay" class="temp-value" style="color: #0d9488;">20.0</span></div>
+                            </div>
+                            <!-- Reflector (Tr) -->
+                            <div id="tempRGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>r</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempRDisplay" class="temp-value" style="color: #38bdf8;">20.0</span></div>
+                            </div>
+                            <!-- Environment (Te) -->
+                            <div id="tempEGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>e</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempEDisplay" class="temp-value" style="color: #9333ea;">20.0</span></div>
+                            </div>
+                        </div>
+
+                        <!-- Secondary Temperature Row (Coolant Group) -->
+                        <div id="tempRowSecondary" class="temp-row secondary">
+                            <!-- Inlet (Tin) -->
+                            <div id="tempInGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>in</sub> [°C]</span>
+                                <div class="temp-control-wrapper">
+                                    <div class="temp-box"><span id="tempInDisplay" class="temp-value" style="color: #0d9488;">20.0</span></div>
+                                    <div class="coolant-btn-stack">
+                                        <button id="coolantTinUpBtn" class="ctrl-btn ctrl-btn-sm">▲</button>
+                                        <button id="coolantTinDownBtn" class="ctrl-btn ctrl-btn-sm">▼</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Coolant (Tc) -->
+                            <div id="tempCGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>c</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempCDisplay" class="temp-value" style="color: #86efac;">20.0</span></div>
+                            </div>
+                            <!-- Outlet (Tout) -->
+                            <div id="tempOutGroup" class="temp-display-group">
+                                <span class="temp-label">T<sub>out</sub> [°C]</span>
+                                <div class="temp-box"><span id="tempOutDisplay" class="temp-value" style="color: #38bdf8;">20.0</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hidden Config Params -->
+                    <div id="hiddenParameters" style="display:none;">
+                        <input type="number" id="nominalPower" value="100">
+                        <input type="number" id="rodDropTime" value="2.0">
+                    </div>
+                </div>
+
+                <!-- 2. Neutron Sources Section -->
+                <div class="control-section">
+                    <div class="section-header-row">
+                        <span class="section-title">Neutron Sources</span>
+                    </div>
+                    <div id="sourceControls" class="control-group">
+                        <!-- JS injects source items here -->
+                    </div>
+                </div>
+
+                <!-- 3. Neutron Detectors Section -->
+                <div class="control-section">
+                    <div class="section-header-row">
+                        <span class="section-title">Neutron Detectors</span>
+                    </div>
+                    <div id="detectorControls" class="control-group">
+                        <!-- JS injects detector items here -->
+                    </div>
+                </div>
+
+                <!-- 4. Control Rods Section -->
+                <div class="control-section rod-section">
+                    <div class="section-header-row">
+                        <span class="section-title">Control Rods</span>
+                    </div>
+                    <div id="rodControls" class="rod-controls">
+                        <!-- Rods will be dynamically generated here -->
+                    </div>
+                    <div class="rod-footer-row">
+                        <div class="central-crdm-controls">
+                            <button id="btnFastUp" class="ctrl-btn ctrl-btn-md" title="Fast Up (PageUp)">
+                                <div class="icon-stack"><span>▲</span><span>▲</span></div>
+                            </button>
+                            <button id="btnUp" class="ctrl-btn ctrl-btn-md single-btn"
+                                title="Move Up (ArrowUp)">▲</button>
+                            <button id="btnDown" class="ctrl-btn ctrl-btn-md single-btn"
+                                title="Move Down (ArrowDown)">▼</button>
+                            <button id="btnFastDown" class="ctrl-btn ctrl-btn-md" title="Fast Down (PageDown)">
+                                <div class="icon-stack"><span>▼</span><span>▼</span></div>
+                            </button>
+                        </div>
+                        <div class="rod-step-group">
+                            <label class="fine-control-label">
+                                <input type="checkbox" id="fineControlCheck" style="accent-color: #3b82f6;"> Fine
+                                Control
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. Coolant Pump Section -->
+                <div id="coolantControlSection" class="control-section" style="display: none;">
+                    <div class="section-header-row" style="margin-bottom: 8px;">
+                        <span class="section-title">Coolant Pump</span>
+                    </div>
+                    <div class="coolant-row">
+                        <!-- Buttons and Display for Flow Rate -->
+                        <div class="coolant-param flow">
+                            <div class="coolant-label" style="display: flex; align-items: center; justify-content: flex-start; gap: 20px; width: 100%; margin-bottom: 8px;">
+                                <span style="font-weight: 500; width: 120px;">Flow Rate [kg/s]</span>
+                                <div class="coolant-display">
+                                    <span id="coolantFlowDisplay" class="coolant-display-value flow">0.00</span>
+                                </div>
+                            </div>
+                            <div id="coolantFlowControlGroup" class="rod-footer-row" style="margin-top: 5px;">
+                                <!-- Unified Control Buttons (Matching Rods Style) -->
+                                <div class="central-crdm-controls">
+                                    <button id="coolantFlowMaxBtn" class="ctrl-btn ctrl-btn-md" title="Fast Up to Max">
+                                        <div class="icon-stack"><span>▲</span><span>▲</span></div>
+                                    </button>
+                                    <button id="coolantFlowUpBtn" class="ctrl-btn ctrl-btn-md single-btn" title="Flow Up">▲</button>
+                                    <button id="coolantFlowDownBtn" class="ctrl-btn ctrl-btn-md single-btn" title="Flow Down">▼</button>
+                                    <button id="coolantFlowMinBtn" class="ctrl-btn ctrl-btn-md" title="Fast Down to Zero">
+                                        <div class="icon-stack"><span>▼</span><span>▼</span></div>
+                                    </button>
+                                </div>
+                                <!-- Fine Control Checkbox -->
+                                <div class="rod-step-group">
+                                    <label class="fine-control-label">
+                                        <input type="checkbox" id="coolantFineControlCheck" style="accent-color: #3b82f6;"> Fine Control
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Controlled Tin Display -->
+                    </div>
+                </div>
+
+                <!-- 6. Main Control Buttons -->
+                <div class="button-row">
+                    <button id="toggleBtn">Key On</button>
+                    <button id="scramBtn" style="background-color: #dc2626; font-weight: 600;">SCRAM</button>
+                    <button id="resetBtn">Reset</button>
+                </div>
+
+            </section>
+        </main>
+
+    </div>
+
+    <!-- Reactor Detail Modal -->
+    <div id="detailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Reactor Details</h2>
+                <span id="closeModal" class="close-modal">&times;</span>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Export Modal -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h2 id="exportTitle">Data Export</h2>
+                <span class="close-modal" id="closeExportModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="exportSubtitle" style="font-size: 0.85rem; color: #94a3b8; margin-bottom: 12px; border-left: 3px solid #3b82f6; padding-left: 10px;">
+                    Preparing report in CSV format...
+                </div>
+                <textarea id="exportTextarea" readonly wrap="off"
+                    style="width: 100%; height: 350px; background: rgba(15, 23, 42, 0.7); color: #86efac; border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 6px; padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; resize: none; outline: none; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4); box-sizing: border-box; display: block; overflow-x: auto; white-space: pre;"></textarea>
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px;">
+                    <button id="copyExportBtn" class="ctrl-btn" style="padding: 0 15px; height: 36px; min-width: 140px; font-size: 0.85rem;">Copy to Clipboard</button>
+                    <button id="downloadExportBtn" class="ctrl-btn" style="padding: 0 15px; height: 36px; min-width: 140px; font-size: 0.85rem; background: #3b82f6; color: white !important; border: none;">Download .csv</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="app-footer">Developed by Hyun Chul Lee using Antigravity AI</div>
+    <script src="reactor_configs.js?v=42"
+        onerror="alert('Error: Failed to load reactor_configs.js! Please check if the file exists or has syntax errors.')"></script>
+    <script src="script.js?v=104"></script>
+</body>
+
+</html>

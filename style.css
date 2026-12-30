@@ -1,0 +1,1524 @@
+:root {
+    --bg-color: #0f172a;
+    --card-bg: rgba(30, 41, 59, 0.7);
+    --text-color: #f8fafc;
+    --accent-color: #94a3b8;
+    --accent-hover: #cbd5e1;
+    --border-color: rgba(148, 163, 184, 0.2);
+    --font-family: 'Inter', sans-serif;
+    --success-color: #10b981;
+    --danger-color: #ef4444;
+}
+
+.stop-btn-icon {
+    font-size: 1.15rem; /* Increased size per user request */
+    display: inline-block;
+}
+
+/* =========================================================================
+   UNIFIED CONTROL BUTTON SYSTEM (.ctrl-btn)
+   ========================================================================= */
+
+.ctrl-btn {
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid #94a3b8;
+    color: #94a3b8;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    padding: 0;
+    user-select: none;
+    touch-action: none;
+    box-sizing: border-box;
+}
+
+/* Hover & Active States */
+.ctrl-btn:hover {
+    background: #475569;
+    color: #ffffff;
+    border-color: #94a3b8;
+}
+
+.ctrl-btn:active,
+.ctrl-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-hover);
+    color: #ffffff;
+    transform: scale(0.95);
+}
+
+.ctrl-btn.active {
+    background: #059669;
+    /* Darker green */
+    border-color: #10b981;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+    transform: none;
+    /* Keep size but glow */
+}
+
+.ctrl-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Size Modifiers */
+.ctrl-btn-md {
+    width: 22px;
+    height: 22px;
+    font-size: 1.05rem;
+}
+
+.ctrl-btn-sm {
+    width: 16px;
+    height: 13px;
+    min-height: 13px;
+    font-size: 0.65rem;
+    border-radius: 2px;
+}
+
+/* Alignment Fixes for Inner Icons */
+.ctrl-btn .icon-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 0.35;
+    font-size: 1.0rem;
+    padding-top: 2px;
+}
+
+.ctrl-btn.single-btn {
+    padding-top: 2px;
+}
+
+.stop-btn-icon {
+    position: relative;
+    top: -1px;
+    /* Lifts the natively bottom-heavy square to true geometric center */
+}
+
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: var(--font-family);
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0 30px;
+    width: 100%;
+    min-width: 1260px;
+    /* Container 1200px + 60px padding */
+    height: 100vh;
+    min-height: 800px;
+    /* Entire page floor including footer */
+    box-sizing: border-box;
+    overflow: auto;
+    /* Show scrollbars when height < 800 or width < 1260 */
+}
+
+/* Fullscreen mode: Reset to responsive viewport */
+body.is-fullscreen {
+    padding: 0 30px;
+    /* Same side padding */
+    overflow: auto;
+    /* Allow scrolling even in fullscreen if content exceeds */
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    /* Lock height */
+}
+
+body.is-fullscreen .container {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+}
+
+body.is-fullscreen header {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+body.is-fullscreen main {
+    flex: 1;
+    min-height: 0;
+}
+
+body.is-fullscreen section.results {
+    flex: 1;
+    min-height: 0;
+}
+
+body.is-fullscreen .chart-row {
+    flex: 1;
+    min-height: 0;
+}
+
+body.is-fullscreen .chart-wrapper {
+    min-height: 0;
+    /* Allow charts to shrink if needed, but flex:1 will make them grow */
+}
+
+.container {
+    flex: 1;
+    width: 100%;
+    min-height: 710px;
+    /* 800 - 60(header) - 30(footer) */
+    height: 100%;
+    /* Fill body height */
+    min-width: 1200px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    /* Children (main) will handle their own layout */
+}
+
+/* Override fixed size for Fullscreen */
+body.is-fullscreen .container {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    text-align: center;
+    height: 60px;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    /* Context for absolute positioned items */
+}
+
+/* Omega Readout Overlay */
+.omega-overlay {
+    position: absolute;
+    top: 5px;
+    left: 15px;
+    z-index: 100;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #fbbf24;
+    /* Gold index */
+    background: rgba(15, 23, 42, 0.7);
+    padding: 8px 15px;
+    border-radius: 8px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    pointer-events: none;
+    /* Don't block clicks */
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 160px;
+}
+
+.overlay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 15px;
+}
+
+.overlay-row.surge {
+    color: #60a5fa;
+    font-size: 0.9rem;
+}
+
+.overlay-label {
+    text-align: left;
+}
+
+.overlay-value {
+    text-align: right;
+    flex: 1;
+}
+
+#fullscreenBtn {
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    /* Aligns with h1 bottom */
+    width: auto;
+    min-height: auto;
+    padding: 5px 10px;
+    background: rgba(255, 255, 255, 0.1);
+    font-size: 1.2rem;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    z-index: 10;
+    transition: background 0.2s;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#fullscreenBtn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+
+
+.pov-selector {
+    position: absolute;
+    right: 50px;
+    width: auto;
+    /* Aligns container with control panel width minus button gap */
+    bottom: 8px;
+    /* Aligns with h1 bottom */
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    /* Select box starts at the container's left edge */
+}
+
+.pov-selector label {
+    position: absolute;
+    right: 100%;
+    margin-right: 12px;
+    /* Gap between label and select box */
+    font-size: 1.2rem;
+    color: #3b82f6;
+    font-weight: 700;
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+/* Consolidated Selector Styles */
+.pov-selector select,
+#reactorName {
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: #94a3b8;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 4px;
+    padding: 8px;
+    cursor: pointer;
+    outline: none;
+    height: 35px;
+    box-sizing: border-box;
+    /* font-family: var(--font-family); removed to restore original look */
+}
+
+.pov-selector select:hover,
+#reactorName:hover {
+    border-color: var(--accent-color);
+}
+
+/* Ensure dropdown options utilize browser default or consistent style */
+#reactorName option,
+.pov-selector select option {
+    background-color: #ffffff;
+    color: #000000;
+}
+
+#reactorName {
+    flex: 0 0 45%;
+}
+
+h1 {
+    font-size: 2.7rem;
+    margin: 0;
+    /* Remove default margin to center in header */
+    background: linear-gradient(to right, #3b82f6, #60a5fa);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+
+.app-footer {
+    width: 100%;
+    height: 30px;
+    /* Fixed Footer Height */
+    margin: 0;
+    padding: 0;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    /* Never allow footer to lose height */
+}
+
+p {
+    margin: 5px 0 0;
+    color: #94a3b8;
+    font-size: 0.9rem;
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 15px;
+    flex: 1;
+    /* Key: Fill available vertical space above footer */
+    min-height: 0;
+    /* Allow full responsiveness, will be limited by child contents */
+}
+
+/* Scaler Panel */
+.scaler-panel {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    /* Align buttons with bottom of the value boxes */
+    justify-content: flex-start;
+    gap: 15px;
+}
+
+.scaler-readout {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+    /* Reduced gap between Counts and Time displays */
+}
+
+.scaler-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    /* Center-align the label and box */
+    gap: 4px;
+}
+
+.scaler-label {
+    font-size: 0.8rem;
+    /* Matched to help-text */
+    color: #94a3b8;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    text-align: center;
+    /* Center align text */
+}
+
+.scaler-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fbbf24;
+    /* Gold for numbers */
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 6px;
+    padding: 0px 10px;
+    width: 110px;
+    box-sizing: border-box;
+    /* Increased by 5px again as requested */
+    height: 28px;
+    /* Increased to 28px */
+    display: flex;
+    justify-content: center;
+    /* Center-align the inner text */
+    align-items: center;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.scaler-time-val {
+    width: 75px;
+    /* Increased width for the time readout */
+}
+
+.scaler-controls {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-bottom: 3px;
+    /* Slightly lift the 22px buttons so they center vertically relative to the 28px text boxes next to them */
+}
+
+/* Scaler layout remains, button styles moved to .ctrl-btn */
+
+@media (max-width: 768px) {
+    main {
+        grid-template-columns: 1fr;
+    }
+
+    #fullscreenBtn {
+        right: 0;
+        position: relative;
+        top: auto;
+        transform: none;
+    }
+
+    .pov-selector {
+        position: static;
+        transform: none;
+        justify-content: center;
+        margin-top: 10px;
+    }
+}
+
+section.controls {
+    background: var(--card-bg);
+    padding: 10px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    /* Allow shrinking */
+    overflow: visible;
+    box-sizing: border-box;
+    gap: 5px;
+}
+
+section.results {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    /* Increased gap for better visual spacing */
+    height: 100%;
+    min-height: 0;
+    /* Crucial for height stability */
+    box-sizing: border-box;
+    flex: 1;
+    /* Enable vertical growth in normal mode */
+    /* flex: 1 only applied in fullscreen mode - see .is-fullscreen rules */
+}
+
+/* Temperature Display Improvements (Dual Row) */
+.temp-display-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Increased to match subsequent section spacing */
+    margin-bottom: 8px;
+}
+
+.temp-row {
+    display: flex;
+    justify-content: flex-start; /* Changed from center to left align */
+    gap: 11px; /* Decreased from 16px per user request */
+    flex-wrap: nowrap;
+}
+
+.temp-row.secondary {
+    margin-top: 0;
+}
+
+.temp-display-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto; /* Remove flex: 1 to prevent stretching */
+    min-width: 0;
+}
+
+.temp-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent-color);
+    letter-spacing: 0.05em;
+}
+
+.temp-box {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 2px 1px; /* Minimal padding */
+    width: 35px; /* Reverted to 35px per user request */
+    text-align: center;
+}
+
+/* Precision Alignment: Handle via JS dynamically based on row count */
+
+.temp-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; /* Ultra-compact font size */
+    font-weight: 700;
+    display: block;
+}
+
+.temp-control-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* Standardized Control Panel Sections - Moved to Global Scope */
+.control-section {
+    padding-bottom: 0;
+    /* Remove fixed padding */
+    margin-bottom: 0;
+    /* Remove fixed margin */
+    border-bottom: 1px solid var(--border-color);
+
+    /* Fixed height for standard sections */
+    flex: 0 0 auto;
+    min-height: auto;
+    /* Prevent shrinking below content size */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* Center content vertically */
+    padding: 0 0 5px 0;
+}
+
+/* Specific sizing for Control Rods section */
+.control-section.rod-section {
+    flex: 1 1 auto;
+    min-height: 150px;
+    /* Protected height for rods before scrolling */
+    max-height: none;
+}
+
+.section-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+}
+
+/* Section Headers (Reactor, Sources, Rods) */
+.section-title,
+.source-heading {
+    display: inline-block;
+    color: #3b82f6;
+    /* Electric Blue (was Gray) */
+    font-weight: 700;
+    font-size: 1.2rem;
+    margin: 0;
+}
+
+.rod-step-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-top: 2px;
+}
+
+.rod-step-group .radio-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #cbd5e1;
+    cursor: pointer;
+    margin-bottom: 0;
+    transition: color 0.2s;
+}
+
+.radio-group label:has(input:checked) {
+    color: #3b82f6;
+    font-weight: 700;
+}
+
+.radio-group input[type="radio"] {
+    margin: 0;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    /* Tighter gap */
+    width: 100%;
+}
+
+.button-row {
+    flex: 1 0 auto;
+    /* Do NOT grow */
+    min-height: auto;
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    /* Buttons spread horizontally */
+    align-items: center;
+    /* Buttons centered vertically */
+    margin-top: auto;
+    border-bottom: none;
+    /* Last section has no border */
+    padding: 2px 0;
+    /* Minimal padding */
+    box-sizing: border-box;
+}
+
+.chart-row {
+    display: flex;
+    gap: 15px;
+    width: 100%;
+    flex: 1;
+    /* Enable vertical growth in normal mode */
+    min-height: 0;
+    /* Allow shrinking */
+    /* flex: 1 only applied in fullscreen mode - see .is-fullscreen rules */
+}
+
+.chart-wrapper {
+    position: relative;
+    /* Fill parent row height instead of fixed calculation */
+    height: 100%;
+    min-height: 0;
+    /* Allow charts to shrink fully in height */
+    flex: 1;
+    /* Equal width */
+    width: 0;
+    /* Fix flexbox overflow issue */
+    background: rgba(15, 23, 42, 0.3);
+    border-radius: 8px;
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.needle {
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+    border-right: 18px solid #ef4444;
+    /* Points LEFT */
+    border-left: none;
+    transform: translateY(-50%);
+    /* Center Vertically */
+    pointer-events: none;
+    transition: top 0.1s linear, left 0.1s linear;
+    z-index: 10;
+}
+
+.input-group {
+    margin-bottom: 10px;
+}
+
+label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+}
+
+input[type="number"],
+input[type="text"] {
+    width: 100%;
+    padding: 8px 10px;
+    background: rgba(15, 23, 42, 0.5);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-color);
+    font-size: 0.9rem;
+    box-sizing: border-box;
+}
+
+input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.2);
+}
+
+.hint {
+    font-size: 0.75rem;
+    color: #64748b;
+}
+
+button {
+    background-color: transparent;
+    color: white;
+    border: 1px solid #94a3b8;
+    padding: 4px 5px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s, transform 0.1s;
+    width: 85px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+}
+
+#loadConfigBtn,
+#detailBtn,
+#toggleBtn,
+#resetBtn {
+    background-color: #475569 !important;
+    /* Professional Grey background */
+    border: 1px solid #94a3b8 !important;
+}
+
+#loadConfigBtn:hover,
+#detailBtn:hover,
+#toggleBtn:hover,
+#resetBtn:hover {
+    background-color: #64748b !important;
+    /* Lighter grey on hover */
+}
+
+button:hover {
+    background-color: rgba(148, 163, 184, 0.1);
+    border-color: #94a3b8;
+    transform: translateY(-1px);
+}
+
+button.secondary {
+    background-color: transparent;
+    border: 1px solid var(--border-color);
+}
+
+button.secondary:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.status-panel {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 0;
+    margin-bottom: 5px;
+    padding: 8px;
+    background: rgba(15, 23, 42, 0.3);
+    border-radius: 8px;
+}
+
+.status-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    width: 108px;
+    min-width: 108px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.status-badge.stopped {
+    background: rgba(100, 116, 139, 0.2);
+    color: #94a3b8;
+}
+
+.status-badge.running {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--success-color);
+}
+
+.status-badge.scram {
+    background: rgba(239, 68, 68, 0.2);
+    color: var(--danger-color);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+    }
+}
+
+/* Temperature Display styling */
+.temp-display-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.temp-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+    line-height: 16px;
+    height: 16px;
+}
+
+.temp-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 10px;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 6px;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.temp-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #94a3b8;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+.control-panel {
+    background: rgba(15, 23, 42, 0.3);
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 0;
+    /* Reduced margin */
+}
+
+.displays-row {
+    display: flex;
+    gap: 5px;
+    /* Reduced to 5px for a tighter layout */
+    justify-content: center;
+    /* Center the boxes in the row */
+    margin-bottom: 5px;
+}
+
+.time-display,
+.reactivity-display,
+.power-display {
+    flex: 0 0 90px;
+    /* Reduced by 5px */
+    /* Enforce exact same width for all three */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.label {
+    display: block;
+    font-size: 0.8rem;
+    /* Matched to help-text */
+    color: #94a3b8;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+    text-align: center;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    /* Increased from 26px */
+    /* Increased from 24px */
+    width: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 6px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    box-sizing: border-box;
+}
+
+.time-display .value {
+    color: #94a3b8;
+}
+
+.reactivity-display .value {
+    color: #e879f9;
+    justify-content: flex-end;
+    padding-right: 10px;
+}
+
+.power-display .value {
+    color: #f97316;
+}
+
+.button-row {
+    display: flex;
+    gap: 5px;
+    /* Tight gap for 3 buttons */
+    justify-content: space-between;
+    flex: 0 0 auto;
+    margin-top: auto;
+    /* Push to bottom if there is extra space */
+}
+
+/* Rod Controls */
+.rod-controls {
+    display: flex;
+    justify-content: flex-start;
+    /* Changed from center to allow scrolling start from left */
+    gap: 8px;
+    margin: 0;
+    overflow-x: auto;
+    /* Enable horizontal scrolling */
+    white-space: nowrap;
+    /* Prevent wrapping */
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+    flex: 1;
+    /* Grow to fill rod-section */
+    min-height: 0;
+    /* Allow shrinking */
+}
+
+/* Custom scrollbar for Webkit */
+.rod-controls::-webkit-scrollbar {
+    height: 6px;
+}
+
+.rod-controls::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.rod-controls::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+/* When few rods, center them. When many, left align to allow scroll */
+.rod-controls.centered {
+    justify-content: center;
+}
+
+/* Container for rod items - ensure they don't shrink */
+.rod-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    padding: 0 4px;
+    /* Reduced vertical padding, handled by bar margins */
+    border-radius: 8px;
+    transition: background-color 0.2s;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+    width: 60px;
+    /* Slightly wider for value visibility */
+    height: 100%;
+    /* Fill rod-controls height */
+    box-sizing: border-box;
+}
+
+.rod-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.rod-item.selected {
+    background: rgba(148, 163, 184, 0.1);
+    border-color: var(--accent-color);
+    box-shadow: 0 0 15px rgba(148, 163, 184, 0.1);
+}
+
+.rod-name {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #94a3b8;
+    /* Gray (was #cbd5e1) */
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+    margin-top: 3px;
+}
+
+.rod-position-bar {
+    width: 12px;
+    flex: 1;
+    /* Truly responsive height based on flexbox */
+    min-height: 20px;
+    /* Safeguard */
+    background: #1e293b;
+    border-radius: 4px;
+    position: relative;
+    overflow: visible;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    margin: 20px 0;
+    /* Protective margin for CRDM and labels */
+}
+
+.rod-position-bar.crdm-top {
+    margin: 18px 0 4px 0;
+}
+
+.rod-position-bar.crdm-bottom {
+    margin: 4px 0 18px 0;
+}
+
+.crdm-group {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 10;
+}
+
+.crdm-housing {
+    width: 28px;
+    height: 14px;
+    background: #475569;
+    /* Metallic Slate */
+    border: 1px solid #94a3b8;
+    border-radius: 2px;
+    color: #cbd5e1;
+    font-size: 7px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Central CRDM Controls layout remains, button styles moved to .ctrl-btn */
+.central-crdm-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.crdm-housing.active {
+    background: #3b82f6;
+    /* Vibrant Blue */
+    border-color: #60a5fa;
+    color: #ffffff;
+    box-shadow: 0 0 8px rgba(59, 130, 246, 0.6), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+
+.rod-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: linear-gradient(to bottom, var(--accent-color), var(--accent-hover));
+    transition: height 0.1s linear;
+}
+
+.rod-item.selected .rod-fill {
+    background: linear-gradient(to bottom, var(--accent-color), var(--accent-hover));
+}
+
+.rod-value {
+    text-align: center;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1;
+    margin-top: 4px;
+    position: relative;
+    top: -3px;
+}
+
+/* Source & Detector Control Container - Horizontal Scroll */
+#sourceControls,
+.detector-list-horizontal {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 5px;
+    /* Space for scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+#sourceControls::-webkit-scrollbar,
+.detector-list-horizontal::-webkit-scrollbar {
+    height: 6px;
+}
+
+#sourceControls::-webkit-scrollbar-track,
+.detector-list-horizontal::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#sourceControls::-webkit-scrollbar-thumb,
+.detector-list-horizontal::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 3px;
+}
+
+.source-item {
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    flex-shrink: 0;
+    margin-bottom: 0;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 6px 8px;
+    /* Maintain the reduced vertical padding for height parity */
+    border-radius: 6px;
+}
+
+.source-label-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.source-item span {
+    font-size: 0.9rem;
+    line-height: 1.2;
+}
+
+.source-name {
+    font-size: 0.9rem;
+    color: var(--text-color);
+}
+
+.source-input {
+    width: 80px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    text-align: right;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    accent-color: var(--accent-color);
+    cursor: pointer;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+}
+
+.source-heading {
+    color: var(--accent-color);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+}
+
+/* ---- Coolant Control Section ---- */
+.coolant-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.coolant-param {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.coolant-param.flow {
+    flex: 1.2;
+}
+
+.coolant-param.tin {
+    flex: 0.8;
+    align-items: flex-start;
+}
+
+.coolant-label {
+    font-size: 0.8rem;
+    color: #94a3b8;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.coolant-control-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.coolant-display {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(148, 163, 184, 0.15);
+    border-radius: 6px;
+    width: 100px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 10px;
+    box-sizing: border-box;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.coolant-display-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.coolant-display-value.flow {
+    color: #0d9488;
+}
+
+.coolant-display-value.tin {
+    color: #0d9488;
+}
+
+.coolant-btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.coolant-fast-btns {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+/* Coolant layout remains, button styles moved to .ctrl-btn */
+
+.rod-footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 5px;
+    padding: 0 4px;
+}
+
+.help-text {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    text-align: left;
+}
+
+/* --- Modal Styles --- */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    overflow-y: auto;
+}
+
+.modal-content {
+    background-color: rgba(30, 41, 59, 0.95);
+    margin: 3% auto;
+    padding: 15px;
+    border: 1px solid var(--border-color);
+    width: 85%;
+    max-width: 1200px;
+    border-radius: 12px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    color: var(--text-color);
+    position: relative;
+    animation: modalScale 0.3s ease-out;
+}
+
+@keyframes modalScale {
+    from {
+        transform: scale(0.95);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #38bdf8;
+    /* Sky Blue for title */
+    font-size: 1.3rem;
+}
+
+.close-modal {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.close-modal:hover {
+    color: var(--danger-color);
+}
+
+.modal-body {
+    line-height: 1.4;
+}
+
+/* Detail Table Styles */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 12px;
+}
+
+.detail-section {
+    background: rgba(15, 23, 42, 0.3);
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.1);
+}
+
+.detail-section h3 {
+    margin-top: 0;
+    color: #94a3b8;
+    font-size: 1.1rem;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+}
+
+.detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.detail-table th,
+.detail-table td {
+    padding: 4px 8px;
+    text-align: center;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+}
+
+.compact-table th,
+.compact-table td {
+    padding: 1px 8px !important;
+}
+
+.detail-table th {
+    color: #64748b;
+    font-weight: 600;
+}
+
+.detail-table td {
+    color: #e2e8f0;
+    font-family: 'Inter', sans-serif;
+}
+
+.pcm-positive {
+    color: #10b981;
+}
+
+.pcm-negative {
+    color: #ef4444;
+}
+
+/* Custom Key Icons for Help Text */
+.rod-footer-row .help-text,
+.fine-control-label {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0;
+    color: #94a3b8;
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1;
+    /* Normalize line height */
+}
+
+.fine-control-label {
+    gap: 8px;
+    cursor: pointer;
+}
+
+.key-cap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    background: transparent;
+    border: 1px solid #94a3b8;
+    border-radius: 2px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    vertical-align: middle;
+    padding: 0;
+    margin: 0;
+    user-select: none;
+    color: #94a3b8;
+    /* Apply color to direct text icons */
+    font-size: 0.75rem;
+    /* Font size for single characters (arrows) */
+    font-weight: 700;
+}
+
+.help-text .key-cap:first-of-type {
+    margin-left: 3px;
+    /* Additional margin after "Click and" */
+}
+
+.key-cap .line {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.38rem;
+    font-weight: 700;
+    line-height: 1.0;
+    display: block;
+}
